@@ -1,0 +1,15 @@
+# Core web framework
+Flask>=3.0.0
+Werkzeug>=3.0.0
+
+# Computer vision & deep learning
+ultralytics>=8.0.0
+opencv-python>=4.8.0
+numpy>=1.24.0
+
+# Optional: WhatsApp alerts (used by whatsapp_sender_phase2.py)
+pywhatkit>=5.4
+
+# Optional: dataset / training utilities
+PyYAML>=6.0
+tqdm>=4.65.0

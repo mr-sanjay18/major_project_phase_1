@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SentinelAI - Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="sent-app">
+    <!-- Sidebar -->
+    <aside class="sent-sidebar" id="sentSidebar">
+      <div class="sent-sidebar-header">
+        <div class="sent-logo small">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <div class="fw-bold">SentinelAI</div>
+          <div class="text-muted small">AI Surveillance</div>
+        </div>
+      </div>
+
+      <nav class="sent-nav mt-3">
+        <a class="sent-nav-item active" href="{{ url_for('dashboard') }}"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+        <a class="sent-nav-item" href="#"><i class="fa-solid fa-video"></i> Live Monitoring</a>
+        <a class="sent-nav-item" href="#"><i class="fa-solid fa-camera"></i> Cameras</a>
+        <a class="sent-nav-item" href="#"><i class="fa-solid fa-clock-rotate-left"></i> Detection History</a>
+        <a class="sent-nav-item" href="#"><i class="fa-solid fa-bell"></i> Alerts</a>
+        <a class="sent-nav-item" href="#"><i class="fa-solid fa-chart-column"></i> Analytics</a>
+        <a class="sent-nav-item" href="#"><i class="fa-solid fa-gear"></i> Settings</a>
+        <a class="sent-nav-item" href="#"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </nav>
+
+      <div class="sent-sidebar-footer">
+        <div class="text-muted small">System Status</div>
+        <div class="sent-badge ok" id="sentSystemBadge"><i class="fa-solid fa-circle"></i> Online</div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="sent-main">
+      <!-- Top bar -->
+      <header class="sent-topbar">
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-ghost d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sentOffcanvas" aria-controls="sentOffcanvas">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="fw-bold">SentinelAI</div>
+          <div class="text-muted small d-none d-sm-block">AI Weapon Detection & Smart Surveillance System</div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+          <div class="text-muted small d-none d-lg-block" id="sentClock"></div>
+
+          <div class="sent-pill">
+            <i class="fa-solid fa-microchip me-1"></i>
+            GPU: <span class="fw-semibold">OK</span>
+          </div>
+
+          <div class="sent-pill">
+            <i class="fa-solid fa-database me-1"></i>
+            Model: <span class="fw-semibold">{{ model_name }}</span>
+          </div>
+
+          <div class="sent-user">
+            <div class="sent-avatar"><i class="fa-solid fa-user"></i></div>
+            <div>
+              <div class="small text-muted">Current User</div>
+              <div class="fw-semibold">{{ user.username }}</div>
+            </div>
+          </div>
+
+          <a class="sent-icon" href="#" title="Notifications"><i class="fa-solid fa-bell"></i></a>
+          <a class="sent-icon" href="{{ url_for('logout') }}" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></a>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <main class="container-fluid px-3 px-md-4 py-3">
+        <!-- Status Cards -->
+        <section class="row g-3">
+          <div class="col-6 col-xl-3">
+              <div class="glass-card stat-card"><div class="text-muted small">Total Cameras</div><div class="stat-value" id="statTotalCameras">—</div></div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="glass-card stat-card"><div class="text-muted small">Online Cameras</div><div class="stat-value" id="statOnlineCameras">—</div></div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="glass-card stat-card"><div class="text-muted small">Today's Detections</div><div class="stat-value" id="statTodayDetections">—</div></div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="glass-card stat-card"><div class="text-muted small">Today's Alerts</div><div class="stat-value" id="statTodayAlerts">—</div></div>
+          </div>
+        </section>
+
+        <section class="row g-3 mt-1">
+          <div class="col-12 col-xl-3">
+            <div class="glass-card p-3">
+              <div class="fw-semibold mb-2"><i class="fa-solid fa-wave-square me-2"></i> Auto Recording</div>
+              <div class="d-flex align-items-center justify-content-between gap-2">
+                <div class="text-muted small">Mode</div>
+                <div class="sent-badge" id="autoRecordingBadge"><i class="fa-solid fa-circle"></i> OFF</div>
+              </div>
+              <div class="text-muted small mt-2" id="autoRecordingRemaining">—</div>
+              <div class="form-check form-switch mt-2">
+                <input class="form-check-input" type="checkbox" id="toggleAutoRecording">
+                <label class="form-check-label" for="toggleAutoRecording">Enable</label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <section class="row g-3 mt-1">
+          <!-- Live camera -->
+          <div class="col-12 col-lg-7">
+            <div class="glass-card">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="fw-semibold"><i class="fa-solid fa-video me-2"></i> Live Camera</div>
+                <div class="sent-badge warn" id="camBadge"><i class="fa-solid fa-circle"></i> Detecting</div>
+              </div>
+              <div class="video-frame">
+                <img src="{{ url_for('video') }}" alt="Live feed" class="w-100">
+              </div>
+
+              <div class="row g-2 mt-2">
+                <div class="col-6 col-md-4">
+                  <div class="text-muted small">Current Object</div>
+                  <div class="fw-semibold" id="uiCurrentObject">SAFE</div>
+                </div>
+                <div class="col-6 col-md-4">
+                  <div class="text-muted small">Confidence</div>
+                  <div class="fw-semibold" id="uiConfidence">0%</div>
+                </div>
+                <div class="col-6 col-md-4">
+                  <div class="text-muted small">Threat Level</div>
+                  <div class="fw-semibold" id="uiThreat">LOW</div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="text-muted small">FPS</div>
+                  <div class="fw-semibold" id="uiFps">—</div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="text-muted small">Detections</div>
+                  <div class="fw-semibold" id="uiDetectionCount">0</div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="text-muted small">Recordings</div>
+                  <div class="fw-semibold" id="uiRecordingCount">0</div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="text-muted small">Screenshots</div>
+                  <div class="fw-semibold" id="uiScreenshotCount">0</div>
+                </div>
+              </div>
+
+              <div class="row g-2 mt-2">
+                <div class="col-12 col-md-6">
+                  <div class="text-muted small">Last Recording</div>
+                  <div class="fw-semibold text-truncate" id="uiLastRecording">—</div>
+                </div>
+                <div class="col-12 col-md-6">
+                  <div class="text-muted small">Last Screenshot</div>
+                  <div class="fw-semibold text-truncate" id="uiLastScreenshot">—</div>
+                </div>
+              </div>
+
+              <div class="text-muted small mt-2">YOLO inference running on the active camera stream.</div>
+            </div>
+
+            <div class="glass-card p-3 mt-3">
+              <div class="fw-semibold mb-2"><i class="fa-solid fa-sliders me-2"></i> Camera Controls</div>
+
+              <div class="row g-2">
+                <div class="col-6 col-md-3">
+                  <button class="btn btn-ghost w-100" id="btnStartCamera">
+                    <i class="fa-solid fa-play me-2"></i> Start Camera
+                    <span class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <div class="col-6 col-md-3">
+                  <button class="btn btn-ghost w-100" id="btnStopCamera" disabled>
+                    <i class="fa-solid fa-stop me-2"></i> Stop Camera
+                    <span class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <div class="col-6 col-md-3">
+                  <button class="btn btn-ghost w-100" id="btnStartRecording" disabled>
+                    <i class="fa-solid fa-circle-dot me-2"></i> Start Recording
+                    <span class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <div class="col-6 col-md-3">
+                  <button class="btn btn-ghost w-100" id="btnStopRecording" disabled>
+                    <i class="fa-solid fa-stop-circle me-2"></i> Stop Recording
+                    <span class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <div class="col-12 col-md-4">
+                  <button class="btn btn-ghost w-100" id="btnCaptureScreenshot" disabled>
+                    <i class="fa-solid fa-camera me-2"></i> Capture Screenshot
+                    <span class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <div class="col-6 col-md-4">
+                  <button class="btn btn-ghost w-100" id="btnOpenRecordings" disabled>
+                    <i class="fa-solid fa-folder-open me-2"></i> Open Recordings
+                  </button>
+                </div>
+                <div class="col-6 col-md-4">
+                  <button class="btn btn-ghost w-100" id="btnOpenScreenshots" disabled>
+                    <i class="fa-solid fa-folder-open me-2"></i> Open Screenshots
+                  </button>
+                </div>
+                <div class="col-12 col-md-6">
+                  <button class="btn btn-ghost w-100" id="btnDownloadRecording" disabled>
+                    <i class="fa-solid fa-download me-2"></i> Download Recording
+                  </button>
+                </div>
+                <div class="col-12 col-md-6">
+                  <button class="btn btn-ghost w-100" id="btnResetStatistics">
+                    <i class="fa-solid fa-rotate-left me-2"></i> Reset Statistics
+                  </button>
+                </div>
+              </div>
+
+              <div class="text-muted small mt-2" id="uiActionHint">Camera is idle.</div>
+            </div>
+          </div>
+
+          <!-- Right panels -->
+          <div class="col-12 col-lg-5 d-flex flex-column gap-3">
+            <div class="glass-card p-3">
+              <div class="fw-semibold mb-2"><i class="fa-solid fa-bell me-2"></i> Notification Center</div>
+              <div class="text-muted small">Live alerts will appear here.</div>
+              <div class="notif-list mt-2" id="notifList">
+                <div class="notif-item"><span class="dot dot-green"></span> Waiting for detections…</div>
+              </div>
+            </div>
+
+            <div class="glass-card p-3">
+              <div class="fw-semibold mb-2"><i class="fa-solid fa-clock me-2"></i> Detection History</div>
+
+              <!-- Search + Filters -->
+              <div class="row g-2 mb-2">
+                <div class="col-12 col-md-5">
+                  <div class="input-group input-group-glass">
+                    <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <input id="historySearch" type="text" class="form-control" placeholder="Search by time / keyword...">
+                  </div>
+                </div>
+                <div class="col-12 col-md-7">
+                  <div class="d-flex gap-2 flex-wrap">
+                    <button class="btn btn-ghost btn-sm" type="button" id="filterKnife">Knife</button>
+                    <button class="btn btn-ghost btn-sm" type="button" id="filterSmartphone">Smartphone</button>
+                    <button class="btn btn-ghost btn-sm" type="button" id="filterToday">Today</button>
+                    <button class="btn btn-ghost btn-sm" type="button" id="filter7Days">Last 7 Days</button>
+                    <button class="btn btn-ghost btn-sm" type="button" id="filterAll">All</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Loading -->
+              <div class="sent-history-loading text-muted small d-none" id="historyLoading">
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Loading history...
+              </div>
+
+              <!-- Table -->
+              <div class="table-responsive">
+                <table class="table table-dark table-borderless sent-table sent-history-table">
+                  <thead>
+                    <tr>
+                      <th style="min-width:150px;">Timestamp</th>
+                      <th style="min-width:120px;">Object</th>
+                      <th style="min-width:120px;">Confidence</th>
+                      <th style="min-width:160px;">Screenshot</th>
+                      <th style="min-width:150px;">Recording</th>
+                      <th style="min-width:130px;">Alert</th>
+                      <th style="min-width:260px;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="historyTbody">
+                    <tr><td colspan="7" class="text-muted">No data yet</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Pagination -->
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <div class="text-muted small" id="historyMeta">—</div>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-ghost btn-sm" id="historyPrev">Prev</button>
+                  <button class="btn btn-ghost btn-sm" id="historyNext">Next</button>
+                </div>
+              </div>
+            </div>
+
+
+            <div class="glass-card p-3">
+              <div class="fw-semibold mb-2"><i class="fa-solid fa-folder-open me-2"></i> Recent Media</div>
+              <div class="table-responsive">
+                <table class="table table-dark table-borderless sent-table">
+                  <thead>
+                    <tr>
+                      <th>Type</th><th>Timestamp</th><th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mediaTbody">
+                    <tr><td colspan="3" class="text-muted">No media yet</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="sent-footer mt-3 text-center text-muted small">
+          SentinelAI • Phase 2 dashboard • Live updates preserved
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast host -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 2000;">
+    <div id="sentToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header">
+        <i class="fa-solid fa-shield-halved me-2" style="color: var(--accent)"></i>
+        <strong id="sentToastTitle" class="me-auto">SentinelAI</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+      <div class="toast-body" id="sentToastBody">—</div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function(){
+      const el=document.getElementById('sentClock');
+      if(el){
+        const f=()=>{
+          const d=new Date();
+          el.textContent=d.toLocaleDateString()+' • '+d.toLocaleTimeString();
+        };
+        f();
+        setInterval(f,1000);
+      }
+    })();
+
+    (function(){
+      // ---------- Toast ----------
+      const toastEl = document.getElementById('sentToast');
+      const toast = toastEl ? new bootstrap.Toast(toastEl, { delay: 3500 }) : null;
+      const toastTitle = document.getElementById('sentToastTitle');
+      const toastBody = document.getElementById('sentToastBody');
+
+      function showToast(title, message){
+        if(!toast || !toastEl) return;
+        if(toastTitle) toastTitle.textContent = title || 'SentinelAI';
+        if(toastBody) toastBody.textContent = message || '';
+        toast.show();
+      }
+
+      // ---------- DOM ----------
+const ui = {
+        camBadge: document.getElementById('camBadge'),
+        statTotalCameras: document.getElementById('statTotalCameras'),
+        statOnlineCameras: document.getElementById('statOnlineCameras'),
+        statTodayDetections: document.getElementById('statTodayDetections'),
+        statTodayAlerts: document.getElementById('statTodayAlerts'),
+
+        uiCurrentObject: document.getElementById('uiCurrentObject'),
+        uiConfidence: document.getElementById('uiConfidence'),
+        uiThreat: document.getElementById('uiThreat'),
+        uiFps: document.getElementById('uiFps'),
+        uiDetectionCount: document.getElementById('uiDetectionCount'),
+        uiRecordingCount: document.getElementById('uiRecordingCount'),
+        uiScreenshotCount: document.getElementById('uiScreenshotCount'),
+        uiLastRecording: document.getElementById('uiLastRecording'),
+        uiLastScreenshot: document.getElementById('uiLastScreenshot'),
+        uiActionHint: document.getElementById('uiActionHint'),
+
+        detectionsTbody: document.getElementById('detectionsTbody'),
+        notifList: document.getElementById('notifList'),
+        mediaTbody: document.getElementById('mediaTbody'),
+
+        historyTbody: document.getElementById('historyTbody'),
+        historyLoading: document.getElementById('historyLoading'),
+        historyPrev: document.getElementById('historyPrev'),
+        historyNext: document.getElementById('historyNext'),
+        historyMeta: document.getElementById('historyMeta'),
+
+        btnStartCamera: document.getElementById('btnStartCamera'),
+        btnStopCamera: document.getElementById('btnStopCamera'),
+        btnStartRecording: document.getElementById('btnStartRecording'),
+        btnStopRecording: document.getElementById('btnStopRecording'),
+        btnCaptureScreenshot: document.getElementById('btnCaptureScreenshot'),
+        btnOpenRecordings: document.getElementById('btnOpenRecordings'),
+        btnOpenScreenshots: document.getElementById('btnOpenScreenshots'),
+        btnDownloadRecording: document.getElementById('btnDownloadRecording'),
+        btnResetStatistics: document.getElementById('btnResetStatistics'),
+        autoRecordingBadge: document.getElementById('autoRecordingBadge'),
+        autoRecordingRemaining: document.getElementById('autoRecordingRemaining'),
+        toggleAutoRecording: document.getElementById('toggleAutoRecording'),
+      };
+
+
+      // ---------- State ----------
+      let lastStatus = null;
+      let lastRecordingFilename = null;
+      let lastScreenshotFilename = null;
+
+      // ---------- Helpers ----------
+      function setSpinner(btn, on){
+        if(!btn) return;
+        const sp = btn.querySelector('.spinner-border');
+        if(sp) sp.classList.toggle('d-none', !on);
+      }
+
+      function setButtonDisabled(btn, disabled, showSpinner){
+        if(!btn) return;
+        btn.disabled = !!disabled;
+        if(showSpinner !== undefined){
+          setSpinner(btn, showSpinner);
+        }
+      }
+
+      async function apiGet(path){
+        const res = await fetch(path, { method: 'GET', headers: { 'Accept': 'application/json' } });
+        const data = await res.json().catch(()=>({}));
+        if(!res.ok || data.ok === false){
+          const err = data.error || data.message || ('GET '+path+' failed');
+          throw new Error(err);
+        }
+        return data.data ?? data;
+      }
+
+      async function apiPost(path, options){
+        const res = await fetch(path, Object.assign({
+          method: 'POST',
+          headers: { 'Accept': 'application/json' }
+        }, options || {}));
+        const data = await res.json().catch(()=>({}));
+        if(!res.ok || data.ok === false){
+          const err = data.error || data.message || ('POST '+path+' failed');
+          throw new Error(err);
+        }
+        return data.data ?? data;
+      }
+
+
+      function threatColor(threat){
+        // keep CSS class usage minimal: use badge tone on threat text
+        if(!ui.uiThreat) return '';
+        if(threat === 'HIGH') return 'color: rgba(239,68,68,.95);';
+        if(threat === 'MEDIUM') return 'color: rgba(59,130,246,.95);';
+        return 'color: rgba(34,197,94,.95);';
+      }
+
+      // ---------- Detection History (frontend only, uses /get_recent_detections) ----------
+      const historyState = {
+        all: [],
+        filtered: [],
+        query: '',
+        filter: 'all', // all|knife|smartphone|today|7days
+        page: 1,
+        pageSize: 10,
+        sort: 'newest',
+      };
+
+      function parseHistoryTimeToMs(t){
+        // Backend uses `time` like "YYYY-mm-dd HH:MM:SS".
+        if(!t) return 0;
+        const s = String(t).replace('T',' ').trim();
+        const dt = new Date(s);
+        const ms = dt.getTime();
+        return Number.isFinite(ms) ? ms : 0;
+      }
+
+      function alertBadge(status){
+        const obj = (status || '').toString();
+        if(obj === 'Knife') return `<span class="badge text-bg-danger">ALERT</span>`;
+        if(obj === 'Smartphone') return `<span class="badge text-bg-primary">ALERT</span>`;
+        return `<span class="badge text-bg-secondary">OK</span>`;
+      }
+
+      function objectBadge(obj){
+        const o = (obj || '').toString();
+        if(o === 'Knife') return `<span class="badge text-bg-danger">Knife</span>`;
+        if(o === 'Smartphone') return `<span class="badge text-bg-primary">Smartphone</span>`;
+        return `<span class="badge text-bg-secondary">${o || 'SAFE'}</span>`;
+      }
+
+      function applyHistoryFilters(){
+        const q = (historyState.query || '').toLowerCase().trim();
+        const now = Date.now();
+        const todayStart = new Date();
+        todayStart.setHours(0,0,0,0);
+        const sevenDaysAgo = now - (7 * 24 * 60 * 60 * 1000);
+
+        let items = Array.isArray(historyState.all) ? historyState.all.slice() : [];
+
+        // sort newest first (backend usually already newest-first)
+        items.sort((a,b)=> parseHistoryTimeToMs(b.time) - parseHistoryTimeToMs(a.time));
+
+        // filters
+        if(historyState.filter === 'knife'){
+          items = items.filter(it => (it.object || it.status || '') === 'Knife');
+        } else if(historyState.filter === 'smartphone'){
+          items = items.filter(it => (it.object || it.status || '') === 'Smartphone');
+        } else if(historyState.filter === 'today'){
+          items = items.filter(it => {
+            const ms = parseHistoryTimeToMs(it.time);
+            return ms >= todayStart.getTime() && ms <= now;
+          });
+        } else if(historyState.filter === '7days'){
+          items = items.filter(it => parseHistoryTimeToMs(it.time) >= sevenDaysAgo);
+        }
+
+        // search
+        if(q){
+          items = items.filter(it =>{
+            const obj = (it.object || it.status || '').toString().toLowerCase();
+            const time = (it.time || '').toString().toLowerCase();
+            const conf = (it.confidence ?? '').toString();
+            return time.includes(q) || obj.includes(q) || conf.includes(q);
+          });
+        }
+
+        historyState.filtered = items;
+        historyState.page = 1;
+      }
+
+function renderHistoryTable(){
+        const tbody = ui.historyTbody;
+        if(!tbody) return;
+
+        const list = Array.isArray(historyState.filtered) ? historyState.filtered : [];
+        if(list.length === 0){
+          tbody.innerHTML = '<tr><td colspan="7" class="text-muted">No matching records</td></tr>';
+          if(ui.historyMeta) ui.historyMeta.textContent = '0 records';
+          return;
+        }
+
+        const total = list.length;
+        const pages = Math.max(1, Math.ceil(total / historyState.pageSize));
+        historyState.page = Math.min(historyState.page, pages);
+
+        const start = (historyState.page - 1) * historyState.pageSize;
+        const end = start + historyState.pageSize;
+        const pageItems = list.slice(start, end);
+
+        if(ui.historyPrev) ui.historyPrev.disabled = historyState.page <= 1;
+        if(ui.historyNext) ui.historyNext.disabled = historyState.page >= pages;
+        if(ui.historyMeta) ui.historyMeta.textContent = `Page ${historyState.page} / ${pages} • ${total} records`;
+
+        function safeFilenameFromPath(p){
+          if(!p) return null;
+          const parts = String(p).split(/[/\\]/);
+          return parts[parts.length-1] || String(p);
+        }
+
+        tbody.innerHTML = pageItems.map((it)=>{
+          const objName = it.object || it.status || 'SAFE';
+          const confRaw = it.confidence;
+          const confNum = (typeof confRaw === 'number') ? confRaw : (parseFloat(confRaw) || 0);
+          const confPct = confNum > 1 ? confNum.toFixed(1) : (confNum * 100).toFixed(1);
+
+          const screenshotPath = it.screenshot || it.screenshot_path || null;
+          const recordingPath = it.recording || it.recording_path || null;
+          const hasScreenshot = !!screenshotPath;
+          const hasRecording = !!recordingPath;
+
+          const timeStr = it.time || it.timestamp || '';
+
+          const screenshotFilename = hasScreenshot ? safeFilenameFromPath(screenshotPath) : null;
+          const screenshotThumb = hasScreenshot && screenshotFilename
+            ? `/download_screenshot?filename=${encodeURIComponent(screenshotFilename)}`
+            : '';
+
+          const screenshotCell = hasScreenshot && screenshotThumb
+            ? (
+              `<div class="sent-thumb-wrap">` +
+              `<img class="sent-thumb" src="${screenshotThumb}" alt="shot" loading="lazy" onerror="this.style.display='none'" />` +
+              `<div class="sent-thumb-actions">` +
+              `<button class="btn btn-ghost btn-sm" type="button" onclick="window.__sentinelViewScreenshot && window.__sentinelViewScreenshot('${encodeURIComponent(screenshotFilename)}')">` +
+              `<i class="fa-solid fa-eye"></i> View` +
+              `</button>` +
+              `<a class="btn btn-ghost btn-sm" href="/download_screenshot?filename=${encodeURIComponent(screenshotFilename)}" download="${screenshotFilename}">` +
+              `<i class="fa-solid fa-download"></i> Download` +
+              `</a>` +
+              `</div>` +
+              `</div>`
+            )
+            : `<span class="text-muted">—</span>`;
+
+          const recordingFilename = hasRecording ? safeFilenameFromPath(recordingPath) : null;
+          const recordingCell = hasRecording
+            ? (
+              `<span class="badge text-bg-success">Yes</span>` +
+              (recordingFilename ? (`<button class="btn btn-ghost btn-sm ms-2" type="button" onclick="window.__sentinelOpenRecording && window.__sentinelOpenRecording('${encodeURIComponent(recordingFilename)}')">` +
+              `<i class="fa-solid fa-folder-open"></i> Open</button>`) : ``)
+            )
+            : `<span class="badge text-bg-secondary">No</span>`;
+
+          const actionsCell = `<div class="d-flex gap-2 flex-wrap">` +
+            (hasScreenshot
+              ? (`<button class="btn btn-ghost btn-sm" type="button" onclick="window.__sentinelViewScreenshot && window.__sentinelViewScreenshot('${encodeURIComponent(screenshotFilename)}')"><i class="fa-solid fa-eye"></i></button>` +
+                 `<a class="btn btn-ghost btn-sm" href="/download_screenshot?filename=${encodeURIComponent(screenshotFilename)}" download="${screenshotFilename}"><i class="fa-solid fa-download"></i></a>`)
+              : ``) +
+            (hasRecording && recordingFilename
+              ? (`<button class="btn btn-ghost btn-sm" type="button" onclick="window.__sentinelOpenRecording && window.__sentinelOpenRecording('${encodeURIComponent(recordingFilename)}')"><i class="fa-solid fa-folder-open"></i></button>`)
+              : ``) +
+            `</div>`;
+
+          return `
+            <tr>
+              <td>${timeStr}</td>
+              <td>${objectBadge(objName)}</td>
+              <td>${confPct}%</td>
+              <td>${screenshotCell}</td>
+              <td>${recordingCell}</td>
+              <td>${alertBadge(it.status || objName)}</td>
+              <td>${actionsCell}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+
+      async function loadDetectionHistory(){
+        if(!ui.historyTbody || !ui.historyLoading) return;
+        ui.historyLoading.classList.remove('d-none');
+        try{
+          const items = await apiGet('/get_recent_detections');
+          historyState.all = Array.isArray(items) ? items : [];
+          applyHistoryFilters();
+          renderHistoryTable();
+        }catch(e){
+          ui.historyTbody.innerHTML = '<tr><td colspan="7" class="text-muted">Failed to load history</td></tr>';
+        }finally{
+          ui.historyLoading.classList.add('d-none');
+        }
+      }
+
+
+      // ---------- View helpers for Actions ----------
+      window.__sentinelViewScreenshot = function(encodedFilename){
+        const fn = decodeURIComponent(encodedFilename);
+        window.open(`/download_screenshot?filename=${encodeURIComponent(fn)}`, '_blank');
+      }
+      window.__sentinelOpenRecording = function(recordingFilename){
+        if(!recordingFilename) return;
+        window.open(`/download_recording?filename=${encodeURIComponent(recordingFilename)}`, '_blank');
+      }
+
+
+      function renderNotifications(items){
+        if(!ui.notifList) return;
+        if(!items || items.length === 0) return;
+        // items are newest-first already; show a compact list
+        ui.notifList.innerHTML = items.map(n=>{
+          const kind = (n.kind || 'info');
+          const dot = kind === 'danger' ? 'dot-green' : 'dot-green';
+          const icon = kind === 'danger' ? 'fa-triangle-exclamation' : 'fa-circle-info';
+          return `
+            <div class="notif-item">
+              <span class="dot ${dot}"></span>
+              <div class="d-flex flex-column">
+                <div class="fw-semibold"><i class="fa-solid ${icon} me-2"></i>${n.title || ''}</div>
+                <div class="small text-muted">${n.message || ''}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function filenameFromPath(p){
+        if(!p) return null;
+        const parts = String(p).split(/[/\\]/);
+        return parts[parts.length-1] || p;
+      }
+
+      function renderMedia(recordings, screenshots){
+        if(!ui.mediaTbody) return;
+        const items = [];
+        (recordings || []).forEach(r=>items.push({type:'Recording', ...r}));
+        (screenshots || []).forEach(s=>items.push({type:'Screenshot', ...s}));
+        if(items.length === 0){
+          ui.mediaTbody.innerHTML = '<tr><td colspan="3" class="text-muted">No media yet</td></tr>';
+          return;
+        }
+        ui.mediaTbody.innerHTML = items.slice(0,10).map(it=>{
+          if(it.type === 'Recording'){
+            const fname = it.filename || filenameFromPath(it.path);
+            return `<tr><td>${it.type}</td><td>${it.timestamp || ''}</td><td>${fname?`<button class="btn btn-ghost btn-sm" onclick="window.__sentinelDownloadRecording && window.__sentinelDownloadRecording('${fname}')">Download</button>`:'—'}</td></tr>`;
+          }
+          const fname = it.filename || filenameFromPath(it.path);
+          return `<tr><td>${it.type}</td><td>${it.timestamp || ''}</td><td>${fname?`<a class="btn btn-ghost btn-sm" href="/download_screenshot?filename=${encodeURIComponent(fname)}">Download</a>`:'—'}</td></tr>`;
+        }).join('');
+      }
+
+      function applyUIFromStatus(s){
+        if(!s) return;
+        lastStatus = s;
+
+        const cameraOnline = !!s.camera_online;
+        if(ui.camBadge){
+          ui.camBadge.classList.toggle('warn', !cameraOnline);
+          ui.camBadge.classList.toggle('ok', cameraOnline);
+          ui.camBadge.innerHTML = `<i class="fa-solid fa-circle"></i> ${cameraOnline ? 'Detecting' : 'Offline'}`;
+        }
+
+        // Top stats
+        if(ui.statTotalCameras) ui.statTotalCameras.textContent = '1';
+        if(ui.statOnlineCameras) ui.statOnlineCameras.textContent = cameraOnline ? '1' : '0';
+        if(ui.statTodayDetections) ui.statTodayDetections.textContent = s.detection_count ?? 0;
+        if(ui.statTodayAlerts) ui.statTodayAlerts.textContent = s.detection_count ?? 0;
+
+        // Live detection
+        if(ui.uiCurrentObject) ui.uiCurrentObject.textContent = s.current_object || 'SAFE';
+        if(ui.uiConfidence) ui.uiConfidence.textContent = (typeof s.confidence === 'number' ? (s.confidence*1).toFixed(2) : '0') ? `${(s.confidence*1).toFixed(2)}%` : '0%';
+        if(ui.uiThreat){
+          ui.uiThreat.textContent = s.threat_level || 'LOW';
+          ui.uiThreat.setAttribute('style', threatColor(s.threat_level));
+        }
+        if(ui.uiFps) ui.uiFps.textContent = (typeof s.fps === 'number') ? s.fps.toFixed(1) : '—';
+        if(ui.uiDetectionCount) ui.uiDetectionCount.textContent = s.detection_count ?? 0;
+        if(ui.uiRecordingCount) ui.uiRecordingCount.textContent = s.recording_count_today ?? 0;
+        if(ui.uiScreenshotCount) ui.uiScreenshotCount.textContent = s.screenshot_count_today ?? 0;
+
+        // Last media labels + filenames
+        if(ui.uiLastRecording){
+          ui.uiLastRecording.textContent = s.last_recording ? filenameFromPath(s.last_recording) : '—';
+        }
+        if(ui.uiLastScreenshot){
+          ui.uiLastScreenshot.textContent = s.last_screenshot ? filenameFromPath(s.last_screenshot) : '—';
+        }
+        lastRecordingFilename = filenameFromPath(s.last_recording);
+        lastScreenshotFilename = filenameFromPath(s.last_screenshot);
+      }
+
+      function updateButtons(){
+        const cameraOnline = lastStatus ? !!lastStatus.camera_online : false;
+        const recording = lastStatus ? !!lastStatus.recording : false;
+
+        // Camera controls
+        setButtonDisabled(ui.btnStartCamera, cameraOnline);
+        setButtonDisabled(ui.btnStopCamera, !cameraOnline);
+
+        // Recording controls
+        setButtonDisabled(ui.btnStartRecording, !cameraOnline || recording);
+        setButtonDisabled(ui.btnStopRecording, !cameraOnline || !recording);
+        setButtonDisabled(ui.btnCaptureScreenshot, !cameraOnline);
+
+        // Media actions
+        setButtonDisabled(ui.btnOpenRecordings, !cameraOnline);
+        setButtonDisabled(ui.btnOpenScreenshots, !cameraOnline);
+        setButtonDisabled(ui.btnDownloadRecording, !lastRecordingFilename);
+      }
+
+
+      // ---------- Actions ----------
+      async function withButtonBusy(btn, fn){
+        try{
+          btn.disabled = true;
+          setSpinner(btn, true);
+          await fn();
+        }catch(err){
+          showToast('SentinelAI', err.message || String(err));
+        }finally{
+          setSpinner(btn, false);
+          updateButtons();
+        }
+      }
+
+      if(ui.toggleAutoRecording){
+        ui.toggleAutoRecording.addEventListener('change', async ()=>{
+          try{
+            // avoid sending while poll updates toggle state
+            const enabled = !!ui.toggleAutoRecording.checked;
+            const prev = ui.autoRecordingBadge ? ui.autoRecordingBadge.textContent : '';
+            ui.autoRecordingBadge.innerHTML = `<i class="fa-solid fa-circle"></i> UPDATING...`;
+            await apiPost('/set_auto_recording', {
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ enabled })
+            });
+          }catch(e){
+            showToast('SentinelAI', e.message || String(e));
+          }
+        });
+      }
+
+      if(ui.btnStartCamera){
+        ui.btnStartCamera.addEventListener('click', ()=>{
+          if(!ui.btnStartCamera) return;
+          withButtonBusy(ui.btnStartCamera, async ()=>{ await apiPost('/start_camera'); showToast('Camera', 'Start command sent'); });
+        });
+      }
+
+      if(ui.btnStopCamera){
+        ui.btnStopCamera.addEventListener('click', ()=>{
+          withButtonBusy(ui.btnStopCamera, async ()=>{ await apiPost('/stop_camera'); showToast('Camera', 'Stop command sent'); });
+        });
+      }
+      if(ui.btnStartRecording){
+        ui.btnStartRecording.addEventListener('click', ()=>{
+          withButtonBusy(ui.btnStartRecording, async ()=>{ await apiPost('/start_recording'); showToast('Recording', 'Recording started'); });
+        });
+      }
+      if(ui.btnStopRecording){
+        ui.btnStopRecording.addEventListener('click', ()=>{
+          withButtonBusy(ui.btnStopRecording, async ()=>{ await apiPost('/stop_recording'); showToast('Recording', 'Recording stopped'); });
+        });
+      }
+      if(ui.btnCaptureScreenshot){
+        ui.btnCaptureScreenshot.addEventListener('click', ()=>{
+          withButtonBusy(ui.btnCaptureScreenshot, async ()=>{ await apiPost('/capture_screenshot'); showToast('Screenshot', 'Screenshot captured'); });
+        });
+      }
+      if(ui.btnResetStatistics){
+        ui.btnResetStatistics.addEventListener('click', ()=>{
+          withButtonBusy(ui.btnResetStatistics, async ()=>{
+            await apiPost('/reset_statistics');
+            showToast('Statistics', 'Reset complete');
+          });
+        });
+      }
+
+      // Open folders: server returns local path (dev). show in toast.
+      if(ui.btnOpenRecordings){
+        ui.btnOpenRecordings.addEventListener('click', ()=>{
+          withButtonBusy(ui.btnOpenRecordings, async ()=>{
+            const d = await apiGet('/open_recordings');
+            showToast('Recordings', (d && d.path) ? d.path : 'Path unavailable');
+          });
+        });
+      }
+      if(ui.btnOpenScreenshots){
+        ui.btnOpenScreenshots.addEventListener('click', ()=>{
+          withButtonBusy(ui.btnOpenScreenshots, async ()=>{
+            const d = await apiGet('/open_screenshots');
+            showToast('Screenshots', (d && d.path) ? d.path : 'Path unavailable');
+          });
+        });
+      }
+
+      // Download recording button: uses lastRecordingFilename.
+      function downloadRecordingByFilename(filename){
+        if(!filename) return;
+        const a = document.createElement('a');
+        a.href = `/download_recording?filename=${encodeURIComponent(filename)}`;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+      window.__sentinelDownloadRecording = downloadRecordingByFilename;
+
+      if(ui.btnDownloadRecording){
+        ui.btnDownloadRecording.addEventListener('click', ()=>{
+          if(!lastRecordingFilename){
+            showToast('SentinelAI', 'No recording available yet');
+            return;
+          }
+          downloadRecordingByFilename(lastRecordingFilename);
+        });
+      }
+
+      // ---------- Polling ----------
+      let pollInFlight = false;
+      async function pollOnce(){
+        if(pollInFlight) return;
+        pollInFlight = true;
+        try{
+          const [s, det, recs, shots, notifs, auto] = await Promise.all([
+            apiGet('/get_status').catch(()=>null),
+            apiGet('/get_recent_detections').catch(()=>[]),
+            apiGet('/get_recent_recordings').catch(()=>[]),
+            apiGet('/get_recent_screenshots').catch(()=>[]),
+            apiGet('/notifications').catch(()=>[]),
+            apiGet('/get_auto_recording_status').catch(()=>null),
+          ]);
+
+
+          if(s){
+            // Fix confidence formatting: backend returns confidence as float (0..1). display percent.
+            if(typeof s.confidence === 'number'){
+              s.confidence = Math.max(0, Math.min(1, s.confidence));
+            }
+            applyUIFromStatus(s);
+            updateButtons();
+          }
+
+          if(auto && ui.toggleAutoRecording && ui.autoRecordingBadge){
+            const enabled = !!(auto.data ? auto.data.auto_recording_enabled : auto.auto_recording_enabled);
+            const remaining = auto.data ? auto.data.remaining_seconds : auto.remaining_seconds;
+            ui.toggleAutoRecording.checked = enabled;
+            ui.autoRecordingBadge.innerHTML = `<i class="fa-solid fa-circle"></i> ${enabled ? 'ON' : 'OFF'}`;
+            ui.autoRecordingBadge.classList.toggle('ok', enabled);
+            ui.autoRecordingBadge.classList.toggle('warn', !enabled);
+            ui.autoRecordingRemaining.textContent = enabled ? `Next clip in: ${Math.ceil(remaining)}s` : 'Auto recording disabled';
+          }
+
+
+          // History is rendered from /get_recent_detections, not from /get_status.
+          if(Array.isArray(det) && det.length){
+            // no-op: keep for backward compatibility
+          }
+
+          if(notifs && notifs.length){
+            renderNotifications(notifs);
+            // Also show as toast for immediate UX
+            const newest = notifs[0];
+            showToast(newest.title || 'Alert', newest.message || '');
+          }
+          renderMedia(recs, shots);
+        }catch(err){
+          // non-fatal
+        }finally{
+          pollInFlight = false;
+        }
+      }
+
+      // History: pagination + refresh
+      if(ui.historyPrev){
+        ui.historyPrev.addEventListener('click', ()=>{ historyState.page = Math.max(1, historyState.page-1); applyHistoryFilters(); renderHistoryTable(); });
+      }
+      if(ui.historyNext){
+        ui.historyNext.addEventListener('click', ()=>{ historyState.page = historyState.page+1; applyHistoryFilters(); renderHistoryTable(); });
+      }
+      if(ui.historyTbody){
+        // filters
+        const btnKnife = document.getElementById('filterKnife');
+        const btnSmart = document.getElementById('filterSmartphone');
+        const btnToday = document.getElementById('filterToday');
+        const btn7d = document.getElementById('filter7Days');
+        const btnAll = document.getElementById('filterAll');
+        if(btnKnife) btnKnife.addEventListener('click', ()=>{ historyState.filter='knife'; applyHistoryFilters(); renderHistoryTable(); });
+        if(btnSmart) btnSmart.addEventListener('click', ()=>{ historyState.filter='smartphone'; applyHistoryFilters(); renderHistoryTable(); });
+        if(btnToday) btnToday.addEventListener('click', ()=>{ historyState.filter='today'; applyHistoryFilters(); renderHistoryTable(); });
+        if(btn7d) btn7d.addEventListener('click', ()=>{ historyState.filter='7days'; applyHistoryFilters(); renderHistoryTable(); });
+        if(btnAll) btnAll.addEventListener('click', ()=>{ historyState.filter='all'; applyHistoryFilters(); renderHistoryTable(); });
+
+        const qEl = document.getElementById('historySearch');
+        if(qEl){
+          let t=null;
+          qEl.addEventListener('input', ()=>{
+            clearTimeout(t);
+            t=setTimeout(()=>{ historyState.query=qEl.value||''; applyHistoryFilters(); renderHistoryTable(); }, 250);
+          });
+        }
+
+        loadDetectionHistory();
+      }
+
+      pollOnce();
+      setInterval(()=>{
+        pollOnce();
+        // refresh history less frequently to avoid lag
+        if(ui.historyTbody && (Date.now() % 6000 < 1500)){
+          loadDetectionHistory();
+        }
+      }, 1500);
+
+    })();
+  </script>
+</body>
+</html>
+
+

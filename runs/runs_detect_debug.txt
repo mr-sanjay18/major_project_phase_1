@@ -1,0 +1,152 @@
+=====================
+RUN DISCOVERY
+=====================
+
+RESULTS.csv discovered:
+runs\detect\runs\detect\weapon_training-2\results.csv
+runs\detect\runs\detect\weapon_training_v2\results.csv
+runs\detect\runs\detect\weapon_training_v2-2\results.csv
+runs\detect\runs\detect\weapon_training_v2-3\results.csv
+runs\detect\runs\detect\weapon_training_v2-4\results.csv
+runs\detect\runs\detect\weapon_training_v2_merged_continue-5\results.csv
+runs\detect\runs\detect\weapon_training_v2_merged_continue-6\results.csv
+
+BEST.pt discovered:
+runs\detect\best.pt
+runs\detect\runs\detect\weapon_training-2\weights\best.pt
+runs\detect\runs\detect\weapon_training_v2\weights\best.pt
+runs\detect\runs\detect\weapon_training_v2-2\weights\best.pt
+runs\detect\runs\detect\weapon_training_v2-3\weights\best.pt
+runs\detect\runs\detect\weapon_training_v2-4\weights\best.pt
+runs\detect\runs\detect\weapon_training_v2_merged_continue-5\weights\best.pt
+runs\detect\runs\detect\weapon_training_v2_merged_continue-6\weights\best.pt
+
+LAST.pt discovered:
+runs\detect\last.pt
+runs\detect\runs\detect\weapon_training-2\weights\last.pt
+runs\detect\runs\detect\weapon_training_v2\weights\last.pt
+runs\detect\runs\detect\weapon_training_v2-2\weights\last.pt
+runs\detect\runs\detect\weapon_training_v2-3\weights\last.pt
+runs\detect\runs\detect\weapon_training_v2-4\weights\last.pt
+runs\detect\runs\detect\weapon_training_v2_merged_continue-5\weights\last.pt
+runs\detect\runs\detect\weapon_training_v2_merged_continue-6\weights\last.pt
+
+args.yaml discovered:
+runs\detect\runs\detect\weapon_training\args.yaml
+runs\detect\runs\detect\weapon_training-2\args.yaml
+runs\detect\runs\detect\weapon_training_v2\args.yaml
+runs\detect\runs\detect\weapon_training_v2-2\args.yaml
+runs\detect\runs\detect\weapon_training_v2-3\args.yaml
+runs\detect\runs\detect\weapon_training_v2-4\args.yaml
+runs\detect\runs\detect\weapon_training_v2_merged_continue\args.yaml
+runs\detect\runs\detect\weapon_training_v2_merged_continue-2\args.yaml
+runs\detect\runs\detect\weapon_training_v2_merged_continue-3\args.yaml
+runs\detect\runs\detect\weapon_training_v2_merged_continue-4\args.yaml
+runs\detect\runs\detect\weapon_training_v2_merged_continue-5\args.yaml
+runs\detect\runs\detect\weapon_training_v2_merged_continue-6\args.yaml
+runs\detect\train\args.yaml
+
+=====================
+CSV:
+runs\detect\runs\detect\weapon_training-2\results.csv
+
+Columns:
+epoch, time, train/box_loss, train/cls_loss, train/dfl_loss, metrics/precision(B), metrics/recall(B), metrics/mAP50(B), metrics/mAP50-95(B), val/box_loss, val/cls_loss, val/dfl_loss, lr/pg0, lr/pg1, lr/pg2
+
+Rows:
+1
+
+Weights:
+runs\detect\runs\detect\weapon_training-2\weights\best.pt  (size=24483491 bytes, mtime=1781100018.0549774)
+Last.pt:
+runs\detect\runs\detect\weapon_training-2\weights\last.pt  (size=24483491 bytes, mtime=1781100018.03887)
+
+=====================
+CSV:
+runs\detect\runs\detect\weapon_training_v2\results.csv
+
+Columns:
+epoch, time, train/box_loss, train/cls_loss, train/dfl_loss, metrics/precision(B), metrics/recall(B), metrics/mAP50(B), metrics/mAP50-95(B), val/box_loss, val/cls_loss, val/dfl_loss, lr/pg0, lr/pg1, lr/pg2
+
+Rows:
+149
+
+Weights:
+runs\detect\runs\detect\weapon_training_v2\weights\best.pt  (size=24508118 bytes, mtime=1781108922.4686897)
+Last.pt:
+runs\detect\runs\detect\weapon_training_v2\weights\last.pt  (size=24511446 bytes, mtime=1781110057.4092786)
+
+=====================
+CSV:
+runs\detect\runs\detect\weapon_training_v2-2\results.csv
+
+Columns:
+epoch, time, train/box_loss, train/cls_loss, train/dfl_loss, metrics/precision(B), metrics/recall(B), metrics/mAP50(B), metrics/mAP50-95(B), val/box_loss, val/cls_loss, val/dfl_loss, lr/pg0, lr/pg1, lr/pg2
+
+Rows:
+74
+
+Weights:
+runs\detect\runs\detect\weapon_training_v2-2\weights\best.pt  (size=24499158 bytes, mtime=1781176678.3678465)
+Last.pt:
+runs\detect\runs\detect\weapon_training_v2-2\weights\last.pt  (size=24501846 bytes, mtime=1781178174.8018692)
+
+=====================
+CSV:
+runs\detect\runs\detect\weapon_training_v2-3\results.csv
+
+Columns:
+epoch, time, train/box_loss, train/cls_loss, train/dfl_loss, metrics/precision(B), metrics/recall(B), metrics/mAP50(B), metrics/mAP50-95(B), val/box_loss, val/cls_loss, val/dfl_loss, lr/pg0, lr/pg1, lr/pg2
+
+Rows:
+6
+
+Weights:
+runs\detect\runs\detect\weapon_training_v2-3\weights\best.pt  (size=24483875 bytes, mtime=1781182684.7274365)
+Last.pt:
+runs\detect\runs\detect\weapon_training_v2-3\weights\last.pt  (size=24483875 bytes, mtime=1781182684.671281)
+
+=====================
+CSV:
+runs\detect\runs\detect\weapon_training_v2-4\results.csv
+
+Columns:
+epoch, time, train/box_loss, train/cls_loss, train/dfl_loss, metrics/precision(B), metrics/recall(B), metrics/mAP50(B), metrics/mAP50-95(B), val/box_loss, val/cls_loss, val/dfl_loss, lr/pg0, lr/pg1, lr/pg2
+
+Rows:
+54
+
+Weights:
+runs\detect\runs\detect\weapon_training_v2-4\weights\best.pt  (size=24499158 bytes, mtime=1781183156.4242363)
+Last.pt:
+runs\detect\runs\detect\weapon_training_v2-4\weights\last.pt  (size=24499286 bytes, mtime=1781183244.9609654)
+
+=====================
+CSV:
+runs\detect\runs\detect\weapon_training_v2_merged_continue-5\results.csv
+
+Columns:
+epoch, time, train/box_loss, train/cls_loss, train/dfl_loss, metrics/precision(B), metrics/recall(B), metrics/mAP50(B), metrics/mAP50-95(B), val/box_loss, val/cls_loss, val/dfl_loss, lr/pg0, lr/pg1, lr/pg2
+
+Rows:
+6
+
+Weights:
+runs\detect\runs\detect\weapon_training_v2_merged_continue-5\weights\best.pt  (size=24493206 bytes, mtime=1781278455.0036907)
+Last.pt:
+runs\detect\runs\detect\weapon_training_v2_merged_continue-5\weights\last.pt  (size=24493206 bytes, mtime=1781278454.9650166)
+
+=====================
+CSV:
+runs\detect\runs\detect\weapon_training_v2_merged_continue-6\results.csv
+
+Columns:
+epoch, time, train/box_loss, train/cls_loss, train/dfl_loss, metrics/precision(B), metrics/recall(B), metrics/mAP50(B), metrics/mAP50-95(B), val/box_loss, val/cls_loss, val/dfl_loss, lr/pg0, lr/pg1, lr/pg2
+
+Rows:
+27
+
+Weights:
+runs\detect\runs\detect\weapon_training_v2_merged_continue-6\weights\best.pt  (size=24495638 bytes, mtime=1781284693.8545208)
+Last.pt:
+runs\detect\runs\detect\weapon_training_v2_merged_continue-6\weights\last.pt  (size=24495894 bytes, mtime=1781285176.0969112)

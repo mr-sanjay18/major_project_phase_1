@@ -1,0 +1,74 @@
+# ============================================================
+# Python + Flask + YOLO Project - .gitignore
+# ============================================================
+
+# ---------- Python bytecode / cache ----------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.cache
+
+# ---------- Virtual environments ----------
+.venv/
+venv/
+env/
+ENV/
+yolo_gpu/
+
+# ---------- IDE / OS files ----------
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ---------- Large trained models / weights ----------
+*.pt
+*.onnx
+*.engine
+*.weights
+*.tflite
+*.pth
+
+# ---------- Model weights inside training runs ----------
+# Preserve training metrics, plots, CSVs, confusion matrices,
+# PR/F1 curves and other experiment results for documentation.
+# Only exclude the large weight checkpoints.
+runs/**/weights/
+runs/**/weights/*
+!runs/**/weights/*.md
+
+# ---------- Runtime / media / output artifacts ----------
+logs/
+screenshots/
+recordings/
+clips/
+outputs/
+*.avi
+*.mp4
+*.mov
+*.mkv
+alerts/*.jpg
+alerts/*.png
+Detected_images/
+Detected images/
+Suspicious_Data/
+
+# ---------- Old / duplicate backup copies ----------
+Major_project-main/
+model_backup/
+
+# ---------- Temporary files ----------
+*.tmp
+*.temp
+*.log
+*.bak
+*.orig
+*.swp
+
+# ---------- Database / runtime state ----------
+*.db
+*.sqlite
+*.sqlite3
