@@ -25,12 +25,17 @@ yolo_gpu/
 Thumbs.db
 
 # ---------- Large trained models / weights ----------
+# Ignore all large model/weight files EXCEPT the production model
+# required for the app to run out-of-the-box.
 *.pt
 *.onnx
 *.engine
 *.weights
 *.tflite
 *.pth
+!runs/
+!runs/detect/
+!runs/detect/final_project_model.pt
 
 # ---------- Model weights inside training runs ----------
 # Preserve training metrics, plots, CSVs, confusion matrices,
